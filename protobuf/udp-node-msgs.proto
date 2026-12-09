@@ -152,12 +152,12 @@ message PlayerState {
 	optional int64 groupId = 29;
 	// 30 absent at least in Android Game
 	optional Sport sport = 31;
-	optional float ps_f32 = 32;
-	optional uint32 ps_f33 = 33;
+	optional float ps_f32 = 32; // OBSOLETE_route_distance
+	optional uint32 ps_f33 = 33; // time_gap
 	optional float dist_lat = 34; //= BikeEntity.field_F00 (=219.56387 and incr if moving: actual distance moved included lateral movement)
 	optional int32 world = 35;
-	optional uint32 ps_f36 = 36; // = f(BikeEntity.field_2a28) BikeEntity::CreateNewPacket
-	optional uint32 ps_f37 = 37; // = f(BikeEntity.field_2a28) BikeEntity::CreateNewPacket
+	optional uint32 ps_f36 = 36; // route_checkpoint_index = f(BikeEntity.field_2a28) BikeEntity::CreateNewPacket
+	optional uint32 ps_f37 = 37; // route_decision_index = f(BikeEntity.field_2a28) BikeEntity::CreateNewPacket
 	optional bool canSteer = 38; // = BikeEntity.m_canSteer
 	optional int32 route = 39;
 	optional int32 pacerBotGroupSize = 40;
