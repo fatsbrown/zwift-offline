@@ -1,6 +1,14 @@
 {
   "achievements": [
     {
+      "achievementUuid": "cf540387-b429-4653-8200-8c169433f779",
+      "routeHash": "114165480",
+      "sport": "ACHIEVEMENT_SPORT_CYCLING",
+      "bonusXp": 550,
+      "displayTitle": "Lofoten Mirror Lake",
+      "analyticsName": "kongsmark"
+    },
+    {
       "achievementUuid": "850c0e88-8c52-43da-8f1f-e9961dc93327",
       "routeHash": "189705957",
       "sport": "ACHIEVEMENT_SPORT_CYCLING",
@@ -24,11 +32,43 @@
       "analyticsName": "eggum"
     },
     {
+      "achievementUuid": "ae770351-74e0-4a4d-b7da-946a1cf72df9",
+      "routeHash": "507751006",
+      "sport": "ACHIEVEMENT_SPORT_CYCLING",
+      "bonusXp": 415,
+      "displayTitle": "Col de l'Iseran",
+      "analyticsName": "coldeliseranbonneval"
+    },
+    {
       "achievementUuid": "61e61606-c09b-46c3-bfba-6fe8bb6c1408",
       "routeHash": "611896746",
       "sport": "ACHIEVEMENT_SPORT_CYCLING",
       "displayTitle": "Quinag Highlands",
       "analyticsName": "benassynt"
+    },
+    {
+      "achievementUuid": "6bfd1c00-648d-4fb7-a04b-85969aad2e47",
+      "routeHash": "770011091",
+      "sport": "ACHIEVEMENT_SPORT_CYCLING",
+      "bonusXp": 485,
+      "displayTitle": "Cape Peninsula",
+      "analyticsName": "tablemountainflora"
+    },
+    {
+      "achievementUuid": "262d125e-4aa0-41f7-b032-47f682b6fceb",
+      "routeHash": "1043977598",
+      "sport": "ACHIEVEMENT_SPORT_CYCLING",
+      "bonusXp": 535,
+      "displayTitle": "Middelberg Pass",
+      "analyticsName": "middelbergdown"
+    },
+    {
+      "achievementUuid": "776e470e-64dc-4b51-bc05-39218b549000",
+      "routeHash": "1195857554",
+      "sport": "ACHIEVEMENT_SPORT_CYCLING",
+      "bonusXp": 215,
+      "displayTitle": "Langvatnet Gravel",
+      "analyticsName": "langvatnetback"
     },
     {
       "achievementUuid": "c35786dc-9330-574b-b06a-ba62c332e599",
@@ -38,6 +78,14 @@
       "analyticsName": "nappvang"
     },
     {
+      "achievementUuid": "d47800e6-ee5e-4106-ae55-8536062cfdf1",
+      "routeHash": "1436233956",
+      "sport": "ACHIEVEMENT_SPORT_CYCLING",
+      "bonusXp": 980,
+      "displayTitle": "Westfjords Epic",
+      "analyticsName": "sudaviklong"
+    },
+    {
       "achievementUuid": "d1a1ec5e-7a97-4f29-92a2-a42f31959af7",
       "routeHash": "1670644998",
       "sport": "ACHIEVEMENT_SPORT_CYCLING",
@@ -45,11 +93,27 @@
       "analyticsName": "dutoitskloof"
     },
     {
+      "achievementUuid": "1d7cb745-586e-4a26-a131-21d94090826b",
+      "routeHash": "1799902000",
+      "sport": "ACHIEVEMENT_SPORT_CYCLING",
+      "bonusXp": 475,
+      "displayTitle": "Westfjords",
+      "analyticsName": "sudavikshort"
+    },
+    {
       "achievementUuid": "4cb686ab-ab5e-4dfe-a24a-70724e262e47",
       "routeHash": "1832808871",
       "sport": "ACHIEVEMENT_SPORT_CYCLING",
       "displayTitle": "Clarence Drive",
       "analyticsName": "clarencedrive"
+    },
+    {
+      "achievementUuid": "2911dc59-5e55-40a6-8680-df6c6fc7f6b6",
+      "routeHash": "1862226411",
+      "sport": "ACHIEVEMENT_SPORT_CYCLING",
+      "bonusXp": 215,
+      "displayTitle": "Reine Sunset",
+      "analyticsName": "ridea"
     },
     {
       "achievementUuid": "22f631e0-6af1-4217-ac28-99872efac710",
@@ -91,6 +155,14 @@
       "analyticsName": "bonetteshort"
     },
     {
+      "achievementUuid": "a9b92994-c436-4dcc-a495-d0c9272069d7",
+      "routeHash": "2220431824",
+      "sport": "ACHIEVEMENT_SPORT_CYCLING",
+      "bonusXp": 180,
+      "displayTitle": "Upper Iseran",
+      "analyticsName": "upperliseranbonneval"
+    },
+    {
       "achievementUuid": "0884b8b8-1cd7-44b2-909a-b00dbc06f79a",
       "routeHash": "2360011663",
       "sport": "ACHIEVEMENT_SPORT_CYCLING",
@@ -103,6 +175,14 @@
       "sport": "ACHIEVEMENT_SPORT_CYCLING",
       "displayTitle": "The Midnight Sun Road",
       "analyticsName": "lauvika"
+    },
+    {
+      "achievementUuid": "bb4abf8f-6b03-42ae-b4ca-83cebde096b2",
+      "routeHash": "2526539314",
+      "sport": "ACHIEVEMENT_SPORT_CYCLING",
+      "bonusXp": 430,
+      "displayTitle": "Burr Long Canyon",
+      "analyticsName": "burrlong"
     },
     {
       "achievementUuid": "cf69eeb1-aa60-5aba-b1f1-548ffaa6424d",
@@ -120,6 +200,14 @@
       "analyticsName": "galibierlautaret"
     },
     {
+      "achievementUuid": "097eb276-e972-4c7f-866e-9ec7a02d5b67",
+      "routeHash": "2990490309",
+      "sport": "ACHIEVEMENT_SPORT_CYCLING",
+      "bonusXp": 260,
+      "displayTitle": "Middelberg Valley",
+      "analyticsName": "middelbergdownshort"
+    },
+    {
       "achievementUuid": "d10bb271-a12e-4324-ae47-7c54189ffec9",
       "routeHash": "3183967736",
       "sport": "ACHIEVEMENT_SPORT_CYCLING",
@@ -135,6 +223,14 @@
       "analyticsName": "glencanyon"
     },
     {
+      "achievementUuid": "b5ced6fe-b15e-4cf2-902d-b76c1a4df0fe",
+      "routeHash": "3523085827",
+      "sport": "ACHIEVEMENT_SPORT_CYCLING",
+      "bonusXp": 230,
+      "displayTitle": "Vail Ski Loop",
+      "analyticsName": "vailloop"
+    },
+    {
       "achievementUuid": "8969f5ea-4026-4d5c-a4ec-7b7784eff15d",
       "routeHash": "3565295899",
       "sport": "ACHIEVEMENT_SPORT_CYCLING",
@@ -148,6 +244,14 @@
       "sport": "ACHIEVEMENT_SPORT_CYCLING",
       "displayTitle": "Bain's Kloof Pass",
       "analyticsName": "wellingrivier"
+    },
+    {
+      "achievementUuid": "6a4cbdac-1858-446d-949f-ebc3e622c3bb",
+      "routeHash": "4052642256",
+      "sport": "ACHIEVEMENT_SPORT_CYCLING",
+      "bonusXp": 540,
+      "displayTitle": "Wester Ross Coast",
+      "analyticsName": "poolewe"
     },
     {
       "achievementUuid": "536acd3a-d1e2-45e3-97a3-4087a99f41a0",

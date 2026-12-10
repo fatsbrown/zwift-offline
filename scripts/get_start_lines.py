@@ -50,7 +50,7 @@ for world in world_names:
                 'time': int(float(checkpoints[0].get('time')) * 1000000 + 5000)
             }
 
-base_url = 'https://loveturtle.zwift.com/1.0.2/'
+base_url = 'https://loveturtle.zwift.com/1.0.6/'
 manifest = PoolManager().request('GET', base_url + 'watopian/watopian.manifest.json').json()
 for collection in manifest['collections']:
     for ride in collection['rides']:

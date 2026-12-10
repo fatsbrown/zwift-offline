@@ -1064,6 +1064,11 @@
     "road": 27037,
     "time": 8493
   },
+  "507751006": {
+    "name": "Video - Col de l'Iseran",
+    "road": 27110,
+    "time": 9220
+  },
   "-1663681004": {
     "name": "Video - Col du Galibier, Lautaret",
     "road": 27091,
@@ -1109,6 +1114,16 @@
     "road": 27061,
     "time": 8507
   },
+  "1195857554": {
+    "name": "Video - Langvatnet Gravel",
+    "road": 27106,
+    "time": 12502
+  },
+  "114165480": {
+    "name": "Video - Lofoten Mirror Lake",
+    "road": 27068,
+    "time": 6969
+  },
   "1352346426": {
     "name": "Video - Nappvang Glow",
     "road": 27025,
@@ -1143,6 +1158,21 @@
     "name": "Video - Upper Bonette",
     "road": 27104,
     "time": 9743
+  },
+  "-2074535472": {
+    "name": "Video - Upper Iseran",
+    "road": 27126,
+    "time": 13616
+  },
+  "-771881469": {
+    "name": "Video - Vail Ski Loop",
+    "road": 27116,
+    "time": 8540
+  },
+  "-242325040": {
+    "name": "Video - Wester Ross Coast",
+    "road": 27059,
+    "time": 6336
   },
   "-895554793": {
     "name": "Watopia - 1 x 3 Min Lightning Lap",
