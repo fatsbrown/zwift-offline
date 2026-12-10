@@ -240,11 +240,12 @@ To enable support for IPv6 set the environment variable ``ZOFFLINE_SERVER_HOST``
 <details><summary>RoboPacers</summary>
 
 * RoboPacers are ghosts saved using a power simulator, you can find some in [this repository](https://github.com/oldnapalm/zoffline-bots).
+  * Alternatively, the script [routepacer.py](/scripts/routepacer.py) can be used to generate RoboPacers from route XML files (the speed may not perfectly match the Zwift model).
 * The ghost must be recorded using update frequency of 1 second (default is 3 seconds).
 * The activity must start and finish at the same position and speed, otherwise the bot won't loop smoothly.
 * The profile must contain a unique player ID and the route ID, so that when you join the bot you take the same turns at intersections.
 * The script ``bot_editor.py`` can be used to modify ``profile.bin`` (set name, player ID and route ID) and ``route.bin`` (cut the exceeding points to make a perfect loop).
-* If you want to create a dynamic RoboPacer (increase power on climbs and decrease on descents) you can use [standalone_power.py](https://github.com/oldnapalm/zwift-offline/blob/master/standalone_power.py) (requires 2 ANT sticks, [python-ant](https://github.com/mch/python-ant) and [PowerMeterTx.py](https://github.com/oldnapalm/zwift-offline/blob/master/PowerMeterTx.py)).
+* If you want to create a dynamic RoboPacer (increase power on climbs and decrease on descents) you can use [PowerSim](https://github.com/fatsbrown/powersim/releases/latest) (Android app) or [standalone_power.py](https://github.com/oldnapalm/zwift-offline/blob/master/standalone_power.py) (requires 2 ANT sticks, [python-ant](https://github.com/mch/python-ant) and [PowerMeterTx.py](https://github.com/oldnapalm/zwift-offline/blob/master/PowerMeterTx.py)).
 </details>
 
 <details><summary>Pelotons (RoboPacer + follower bots)</summary>

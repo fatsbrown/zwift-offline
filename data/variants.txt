@@ -54,21 +54,7 @@
       "name": "download_entitlements_from_asset_cms"
     },
     {
-      "name": "enable_coach_workout_text_suppression",
-      "value": true,
-      "values": {
-        "fields": {
-          "suppress_workouts_from_foryou": {
-            "boolValue": true
-          },
-          "suppress_workouts_from_nextup": {
-            "boolValue": true
-          },
-          "suppress_workouts_on_zc": {
-            "boolValue": true
-          }
-        }
-      }
+      "name": "enable_coach_workout_text_suppression"
     },
     {
       "name": "experiment_hero_section",
@@ -153,10 +139,6 @@
     },
     {
       "name": "game_101_hud_ncgb"
-    },
-    {
-      "name": "game_1_100_adding_to_fitness_device_manager",
-      "value": true
     },
     {
       "name": "game_1_100_helicam_world_setting",
@@ -312,10 +294,6 @@
       }
     },
     {
-      "name": "game_1_109_route_activity_card_xp",
-      "value": true
-    },
-    {
       "name": "game_1_110_auto_pairing_fixes"
     },
     {
@@ -377,10 +355,6 @@
       "value": true
     },
     {
-      "name": "game_1_114_next_up_expandable_explanation",
-      "value": true
-    },
-    {
       "name": "game_1_115_disable_empty_leaderboard",
       "value": true
     },
@@ -437,26 +411,6 @@
       }
     },
     {
-      "name": "game_1_117_feature_gate_entitlements",
-      "value": true,
-      "values": {
-        "fields": {
-          "backed_by_jwt": {
-            "boolValue": true
-          },
-          "drop_in_world": {
-            "boolValue": true
-          },
-          "streaks": {
-            "boolValue": true
-          },
-          "treadmill_incline": {
-            "boolValue": true
-          }
-        }
-      }
-    },
-    {
       "name": "game_1_117_quest_card_countdown_ribbon",
       "value": true,
       "values": {
@@ -473,10 +427,6 @@
     },
     {
       "name": "game_1_118_remove_stale_devices",
-      "value": true
-    },
-    {
-      "name": "game_1_118_screenshot_selector_tap_slop",
       "value": true
     },
     {
@@ -608,9 +558,6 @@
       "value": true
     },
     {
-      "name": "game_1_122_hide_route_difficulty_rating"
-    },
-    {
       "name": "game_1_122_pairing_options",
       "value": true
     },
@@ -660,6 +607,9 @@
       "value": true,
       "values": {
         "fields": {
+          "game_holoreplay_trigger_change": {
+            "boolValue": true
+          },
           "route_profile_adjustment_enabled": {
             "boolValue": true
           }
@@ -667,7 +617,18 @@
       }
     },
     {
-      "name": "game_1_124_debounce_recommendations_wa"
+      "name": "game_1_124_debounce_recommendations_wa",
+      "value": true,
+      "values": {
+        "fields": {
+          "debounce_ms": {
+            "varintValue": "250"
+          },
+          "max_wait_ms": {
+            "varintValue": "1000"
+          }
+        }
+      }
     },
     {
       "name": "game_1_124_disable_middleware_reconnect",
@@ -686,6 +647,9 @@
           }
         }
       }
+    },
+    {
+      "name": "game_1_124_multi_select_bio_sensor_tile"
     },
     {
       "name": "game_1_124_tymewear_vital_pro"
@@ -731,7 +695,8 @@
       "value": true
     },
     {
-      "name": "game_1_125_workouts_ui_optimization"
+      "name": "game_1_125_workouts_ui_optimization",
+      "value": true
     },
     {
       "name": "game_1_126_0_center_hud_message_refactor"
@@ -744,23 +709,29 @@
       "name": "game_1_126_hide_profile_tutorial_menu_item"
     },
     {
+      "name": "game_1_126_late_join_route_profile_fix",
+      "value": true
+    },
+    {
       "name": "game_1_126_mochi_camera_smoothing_option"
     },
     {
       "name": "game_1_126_mochi_emoji_fix"
     },
     {
-      "name": "game_1_126_mochi_extend_autosteer_delay"
+      "name": "game_1_126_mochi_first_person",
+      "value": true
     },
     {
-      "name": "game_1_126_mochi_first_person",
+      "name": "game_1_126_mochi_first_person_sections",
       "value": true
     },
     {
       "name": "game_1_126_mochi_loop_rider_fix"
     },
     {
-      "name": "game_1_126_mochi_low_bandwidth_warning"
+      "name": "game_1_126_mochi_low_bandwidth_warning",
+      "value": true
     },
     {
       "name": "game_1_126_mochi_narrow_road_sliding_fix"
@@ -776,51 +747,70 @@
       "name": "game_1_126_mochi_route_complete_notable_moment_fix"
     },
     {
-      "name": "game_1_126_mochi_show_hairpin_bumpers"
-    },
-    {
-      "name": "game_1_126_steering_tutorial_repack_rush"
-    },
-    {
-      "name": "game_1_17_noesis_enabled",
+      "name": "game_1_126_mochi_show_download_speed",
       "value": true,
       "values": {
         "fields": {
-          "RenderDevice": {
-            "varintValue": "1"
+          "widget_mode": {
+            "varintValue": "0"
           }
         }
       }
     },
     {
-      "name": "game_1_18_holiday_mode"
+      "name": "game_1_126_mochi_show_hairpin_bumpers"
+    },
+    {
+      "name": "game_1_126_new_onboarding_pages"
+    },
+    {
+      "name": "game_1_126_steering_tutorial_repack_rush"
+    },
+    {
+      "name": "game_1_126_unblock_join_world",
+      "value": true
+    },
+    {
+      "name": "game_1_127_disable_tvos_connection_limit"
+    },
+    {
+      "name": "game_1_127_filter_pairing_mode_adv",
+      "value": true
+    },
+    {
+      "name": "game_1_127_missing_logs_fix"
+    },
+    {
+      "name": "game_1_127_mochi_avatar_scale"
+    },
+    {
+      "name": "game_1_127_mochi_extend_autosteer_delay"
+    },
+    {
+      "name": "game_1_127_mochi_meetups"
+    },
+    {
+      "name": "game_1_127_mochi_post_ride_route_title_fix",
+      "value": true
+    },
+    {
+      "name": "game_1_127_mochi_standard_avatar_placement",
+      "value": true
+    },
+    {
+      "name": "game_1_128_disable_cd1_progress_report_screenshot",
+      "value": true
+    },
+    {
+      "name": "game_1_18_holiday_mode",
+      "value": true
     },
     {
       "name": "game_1_20_home_screen",
       "value": true
     },
     {
-      "name": "game_1_23_workout_auto_pause",
-      "values": {
-        "fields": {
-          "minERGModeDisableTime": {
-            "numberValue": 5.0
-          },
-          "rampUpTime": {
-            "numberValue": 10.0
-          },
-          "reenableERGPowerThreshold": {
-            "numberValue": 10.0
-          },
-          "workoutAutoPauseTime": {
-            "numberValue": 3.0
-          }
-        }
-      }
-    },
-    {
-      "name": "game_1_26_event_survey",
-      "values": {}
+      "name": "game_1_26_event_survey"
     },
     {
       "name": "game_1_27_dynamic_campaigns_filter",
@@ -1297,29 +1287,18 @@
       }
     },
     {
-      "name": "game_1_92_for_you_recommendations_bff",
-      "value": true,
-      "values": {
-        "fields": {
-          "add_training_peaks": {
-            "boolValue": true
-          }
-        }
-      }
-    },
-    {
       "name": "game_1_92_robo_pacer_custom_skin",
       "value": true,
       "values": {
         "fields": {
           "BodyTextureName": {
-            "stringValue": "RPBody_TourOfWatopia2026_DM.tga"
+            "stringValue": "RPBody_Zwiftmas2026_DM.tga"
           },
           "GlowTextureName": {
-            "stringValue": "Glow_C.tga"
+            "stringValue": "Glow_A.tga"
           },
           "LimbsTextureName": {
-            "stringValue": "RPLimbs_TourOfWatopia2026_DM.tga"
+            "stringValue": "RPLimbs_Zwiftmas2026_DM.tga"
           }
         }
       }
@@ -1342,17 +1321,6 @@
       }
     },
     {
-      "name": "game_1_97_delay_device_assignment_completed_event",
-      "value": true,
-      "values": {
-        "fields": {
-          "delay_seconds": {
-            "varintValue": "20"
-          }
-        }
-      }
-    },
-    {
       "name": "game_1_98_aup",
       "value": true
     },
@@ -1361,10 +1329,6 @@
     },
     {
       "name": "game_1_98_swap_power_and_smart_trainer"
-    },
-    {
-      "name": "game_1_98_zp_ip_hides_wftnp",
-      "value": true
     },
     {
       "name": "game_1_99_branchselectoranalytics",
@@ -1479,7 +1443,19 @@
       "value": true,
       "values": {
         "fields": {
+          "BlackInc_62_2026": {
+            "boolValue": true
+          },
+          "BlackInc_64_2026": {
+            "boolValue": true
+          },
           "CanyonAeroad_Green_2026": {
+            "boolValue": true
+          },
+          "Factor_Elara_2026": {
+            "boolValue": true
+          },
+          "Factor_Monza_2026": {
             "boolValue": true
           },
           "Factor_ONE_2026": {
@@ -1620,7 +1596,7 @@
             "stringValue": "dlc_asset"
           },
           "build_id": {
-            "stringValue": "168765"
+            "stringValue": "170441"
           },
           "canary_test": {
             "boolValue": true
@@ -1669,6 +1645,9 @@
     },
     {
       "name": "game_enable_structured_event_proto_validation_debug_asserts"
+    },
+    {
+      "name": "game_entityupdate2"
     },
     {
       "name": "game_fence_upload",
@@ -1729,6 +1708,9 @@
       "value": true,
       "values": {
         "fields": {
+          "cancel_out_of_window_downloads": {
+            "boolValue": true
+          },
           "config": {
             "stringValue": "{\"manifest_folder\":\"watopian\",\"manifests\":[{\"key\":\"watopian.manifest.json\"}]}"
           },
@@ -1748,15 +1730,21 @@
             "stringValue": "lochlong_1440"
           },
           "server_address": {
-            "stringValue": "https://loveturtle.zwift.com/1.0.2"
+            "stringValue": "https://loveturtle.zwift.com/1.0.6"
           },
           "showDLCTab": {
             "boolValue": false
+          },
+          "show_workout_line": {
+            "boolValue": true
           },
           "tidy_streaming": {
             "boolValue": true
           },
           "use_parallel_download": {
+            "boolValue": true
+          },
+          "use_streaming_download_timeouts": {
             "boolValue": true
           }
         }
@@ -1767,6 +1755,9 @@
     },
     {
       "name": "game_nb_world_load"
+    },
+    {
+      "name": "game_network_rider_fix"
     },
     {
       "name": "game_nubra",
@@ -1891,7 +1882,7 @@
       "values": {
         "fields": {
           "version": {
-            "stringValue": "1.126.0"
+            "stringValue": "1.127.0"
           }
         }
       }
@@ -1901,10 +1892,6 @@
     },
     {
       "name": "game_sentry_screenshot_capture"
-    },
-    {
-      "name": "game_show_about_menu",
-      "value": true
     },
     {
       "name": "game_spatial_frame_time_telemetry",
@@ -1928,7 +1915,39 @@
       "name": "game_support_zp_sensor"
     },
     {
-      "name": "game_target_power_segment"
+      "name": "game_target_power_segment",
+      "value": true,
+      "values": {
+        "fields": {
+          "AccuracyThreshold": {
+            "numberValue": 0.75
+          },
+          "EnableSpinner": {
+            "boolValue": true
+          },
+          "EnableTargetPower": {
+            "boolValue": true
+          },
+          "EnableVisualsV2": {
+            "boolValue": true
+          },
+          "RewardTier1AccuracyPercent": {
+            "numberValue": 0.9
+          },
+          "RewardTier2AccuracyPercent": {
+            "numberValue": 0.95
+          },
+          "RewardTier3AccuracyPercent": {
+            "numberValue": 0.99
+          },
+          "bCheckZFTP": {
+            "boolValue": true
+          },
+          "minZFTPPercent": {
+            "numberValue": 0.5
+          }
+        }
+      }
     },
     {
       "name": "game_tbs_2025_package"
@@ -1951,58 +1970,58 @@
             "numberValue": 2.0
           },
           "tow_end": {
-            "varintValue": "1794855600"
+            "varintValue": "1797868800"
           },
           "tow_start": {
-            "varintValue": "1791212400"
+            "varintValue": "1796054400"
           },
           "zwift_Automation_AB_route": {
             "varintValue": "0"
           },
           "zwift_tow_cycling_route_01": {
-            "varintValue": "979250573"
+            "varintValue": "3961473046"
           },
           "zwift_tow_cycling_route_02": {
-            "varintValue": "604330868"
+            "varintValue": "0"
           },
           "zwift_tow_cycling_route_03": {
-            "varintValue": "2474227587"
+            "varintValue": "0"
           },
           "zwift_tow_cycling_route_04": {
-            "varintValue": "2748657713"
+            "varintValue": "0"
           },
           "zwift_tow_cycling_route_05": {
-            "varintValue": "1675611962"
+            "varintValue": "0"
           },
           "zwift_tow_cycling_route_06": {
-            "varintValue": "3366225080"
+            "varintValue": "0"
           },
           "zwift_tow_cycling_route_07": {
-            "varintValue": "3023359358"
+            "varintValue": "0"
           },
           "zwift_tow_cycling_route_08": {
-            "varintValue": "2768300955"
+            "varintValue": "0"
           },
           "zwift_tow_cycling_route_09": {
-            "varintValue": "2661047295"
+            "varintValue": "0"
           },
           "zwift_tow_cycling_route_10": {
-            "varintValue": "1396603072"
+            "varintValue": "0"
           },
           "zwift_tow_cycling_route_11": {
-            "varintValue": "2076673816"
+            "varintValue": "0"
           },
           "zwift_tow_cycling_route_12": {
-            "varintValue": "966890401"
+            "varintValue": "0"
           },
           "zwift_tow_cycling_route_13": {
-            "varintValue": "458819181"
+            "varintValue": "0"
           },
           "zwift_tow_cycling_route_14": {
-            "varintValue": "121619062"
+            "varintValue": "0"
           },
           "zwift_tow_cycling_route_15": {
-            "varintValue": "3464446734"
+            "varintValue": "0"
           }
         }
       }
@@ -2051,6 +2070,9 @@
       "name": "game_would_block_manager"
     },
     {
+      "name": "game_xp_workout_fix"
+    },
+    {
       "name": "garage_item_manager",
       "value": true,
       "values": {
@@ -2072,6 +2094,9 @@
       "value": true,
       "values": {
         "fields": {
+          "deferred_garage": {
+            "boolValue": false
+          },
           "deferred_preview": {
             "boolValue": false
           },
@@ -2180,16 +2205,11 @@
       "value": true
     },
     {
-      "name": "unload_homescreen_before_game_load",
-      "value": true
-    },
-    {
       "name": "zwift_launcher_osx_config"
     },
     {
       "name": "zwift_launcher_osx_metal",
-      "value": true,
-      "values": {}
+      "value": true
     },
     {
       "name": "zwift_launcher_osx_rollout",
@@ -2203,9 +2223,11 @@
       }
     },
     {
+      "name": "zwift_launcher_osx_sentry_logs"
+    },
+    {
       "name": "zwift_launcher_osx_silicon",
-      "value": true,
-      "values": {}
+      "value": true
     },
     {
       "name": "zwift_launcher_update_interval",
@@ -2231,6 +2253,9 @@
           }
         }
       }
+    },
+    {
+      "name": "zwift_launcher_win_sentry_logs"
     },
     {
       "name": "zwift_launcher_win_use_local_appdata",
