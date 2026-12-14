@@ -11,19 +11,23 @@ udp_node_msgs_pb2 from ../protobuf and writes to ../storage by default.
 The output is a normal RoboPacer folder, so peloton.py and zwift_offline.py need
 no changes. RoboPacers are loaded at server start: restart the server afterwards.
 
-How the route.bin is synthesized (fitted on 45 retail pacers):
+How the route.bin is synthesized (fitted on 45 recorded pacers):
   * The route XML comes straight from the game's Worlds/worldN/data_1.wad (via zwift_wad.py).
   * The checkpoints are the road centre line, one per ~10 m, in route order.
   * One PlayerState per second (zoffline advances the pacer one state/second).
     The speed comes from a small physics simulation (power -> speed with
     gravity, rolling resistance, drag and inertia) run for two laps so the
     loop is continuous at the wrap-around. The rolling resistance follows the
-    surface of each road (asphalt, cobble/brick/wood, dirt/gravel: about 3x), read
-    from road.xml and roadstyle.xml; --bike tt uses a more aerodynamic bike.
-  * Power follows the retail RoboPacer pattern used by standalone_power.py:
-    slope = round(rise * 100 / run) on the raw coordinates; >= 3 -> +10 %,
-    <= -3 -> -20 %. (y_altitude is in half-centimetres, so that is a true grade
-    of about 1.25 %.)
+    surface of each road (Zwift Insider table: 0.004 pavement, 0.016 dirt...), read
+    from road.xml and roadstyle.xml, or one value for the route with --crr;
+    --bike tt uses a time trial bike (more aerodynamic, heavier).
+  * Power follows the slope shown by the HUD, the same in every world: +10 % when
+    the real grade is at least 3 %, -20 % when it is -3 % or less (--climb-ratio,
+    --descent-ratio, --slope-threshold; the HUD shows the grade rounded, so 2.5 to
+    2.99 % already reads as 3). Pacers recorded with standalone_power.py used
+    round(rise * 100 / run) on the raw coordinates instead, which in real grade
+    depends on physicsSlopeScale (about 1.25 % in Watopia, 2.5 % in Makuri):
+    --slope-raw uses that rule.
   * The pacer rides inside the real lane of each road, from ../data/road_limits.txt and ../data/road_width_profile.txt
     (made by gen_road_limits.py, the same files solo_blob.py uses).
   * roadTime = round(time * 1e6) + 5000, roadPosition = 1e7 +- lane (1 unit =
@@ -138,31 +142,37 @@ BUILTIN_PROFILES = {
 ROAD_POSITION_CENTER = 10000000
 ROAD_POSITION_UNITS_PER_METER = 100000   # 1 unit = 0.01 mm
 ROAD_TIME_OFFSET = 5000                  # roadTime = time * 1e6 + 5000
-# y_altitude units per metre of real altitude. It is NOT the same in every world (measured on the route XMLs: the
-# ascent given by the XML versus the sum of the climbs of the checkpoints): Watopia is in half-centimetres.
-Y_UNITS_PER_METER_BY_WORLD = {'1': 200.0, '2': 100.0, '3': 100.0, '4': 400.0 / 3, '5': 100.0, '6': 100.0, '7': 100.0,
-                              '8': 100.0, '9': 100.0, '10': 100.0, '11': 200.0, '12': 200.0, '13': 200.0}
+# Each world's road.xml says how the world is driven and how its y_altitude is scaled:
+#   <rightTraffic>false</rightTraffic> (London, Yorkshire, Makuri, Scotland): traffic on the left, so riders going
+#       forward use the NEGATIVE side of roadPosition (below 10,000,000), everywhere else the positive one
+#       (same rule as solo_blob.py);
+#   <physicsSlopeScale>: y_altitude units per metre of real altitude = 100 / physicsSlopeScale (Watopia 0.5 -> 200,
+#       Makuri 1 -> 100, New York 0.75 -> 133.3). Checked against the ascent of the route XMLs of all 13 worlds.
 DEFAULT_Y_UNITS_PER_METER = 100.0        # unknown world and no usable ascent in the XML
 Y_RIDER_OFFSET_M = 0.08                  # rider height above the road surface
-# Makuri, London, Yorkshire and Scotland drive on the left: there riders going forward use the NEGATIVE side of
-# roadPosition (below 10,000,000), everywhere else the positive one (same rule as solo_blob.py)
-LEFT_TRAFFIC_COURSES = frozenset((7, 11, 13, 17))
 MM_PER_HOUR_PER_M_PER_S = 3600000
 MICRO_HZ_PER_RPM = 1000000 / 60
 
-# Retail RoboPacer power pattern (standalone_power.py: 164 / 181 / 131 W for 2.5 W/kg, 65 kg)
+# Power pattern of the RoboPacers: +10 % on climbs, -20 % on descents (164 / 180 / 131 W for 2.5 W/kg and 65 kg in the
+# powersim recordings; the hand-set table of standalone_power.py has 164 / 181 / 131)
 POWER_CLIMB_RATIO = 1.10
 POWER_DESCENT_RATIO = 0.80
-SLOPE_THRESHOLD = 3          # round(rise * 100 / run) >= 3 -> climb, <= -3 -> descent (raw coordinates)
+SLOPE_THRESHOLD = 3          # real grade in percent (truncated) >= 3 -> climb, <= -3 -> descent; the HUD shows it rounded
 
-# Physics. Fitted by least squares on 45 retail pacers (94k states): the pacer's own power, speed, acceleration and
-# grade give, for every state, Crr(surface) * m*g*cos + 0.5*rho*CdA*v^2 = P/v - m*g*sin - m*a. The rolling resistance
-# depends on the surface of the road (road.xml defaultStyle / m_style, named in roadstyle.xml): dirt and gravel are
-# about 3 times asphalt.
+# Physics. Rolling resistance by surface: the Crr values of https://zwiftinsider.com/crr/ . Checked on three powersim
+# recordings (65 kg rider, road bike; Watopia and Makuri, 5500 states): a single factor on that table fits them at
+# 1.01, and dirt comes out at 0.0162 against 0.016 published. With these values and CdA 0.257 the simulation
+# reproduces them within 0.5 % of the lap time and 0.03-0.2 m/s of speed.
+# The bike and wheels matter: the 45 older pacer recordings, made with other equipment, fit a heavier (+6 kg
+# instead of +4.5) and less aerodynamic (CdA 0.27-0.30) rider, so they are slower than a pacer made with these
+# values. Tune with --cda / --bike, and --crr for a whole route.
 EXTRA_MASS_KG = 4.0
-CRR_BY_SURFACE = {'paved': 0.0074, 'rough': 0.0091, 'dirt': 0.0235}    # rough = cobble, brick, wooden bridge
-CDA = 0.242                              # road bike
-CDA_TT_FACTOR = 0.89                     # time trial bike (Crit Cross and Loopipelago pacers: CdA 0.207-0.219 vs ~0.24)
+CRR_BY_SURFACE = {'brick': 0.0055, 'cobbles': 0.0065, 'dirt': 0.016, 'grass': 0.025, 'gravel': 0.012,
+                  'snow': 0.0055, 'pavement': 0.004, 'sand': 0.004, 'wood': 0.0065}
+CDA = 0.257                              # road bike, 65 kg rider (powersim recordings)
+CDA_TT_FACTOR = 0.83                     # time trial setup, bike and aero position together (powersim recording, 65 kg): CdA 0.212
+                                         # against 0.256 on the road bike; the ratio is the same at every grade and speed
+EXTRA_MASS_TT_KG = 8.0                   # ... and about 4 kg heavier than the road bike (0.04 m/s of speed error on that recording)
 AIR_DENSITY = 1.225
 SIM_STEP_S = 0.25
 
@@ -174,7 +184,7 @@ CADENCE_RPM_PER_MPS = 1.6477
 LEAN_PER_HEADING_RATE_SPEED = 8090.0     # lean = 1e6 + k * heading_rate(rad/s) * speed(m/s)
 
 # Lane placement. The road limits (data/road_limits.txt of solo_blob.py: metres from the centre line, per
-# "course:road:f|r", f = the + side of the line) hold the real usable lane of each road. Measured on 59 retail
+# "course:road:f|r", f = the + side of the line) hold the real usable lane of each road. Measured on 59 recorded
 # RoboPacers (148k states): they ride at a median 0.59 of the way from the inner to the outer limit (0.5 outside
 # Watopia, 0.72 in Watopia), wander about 0.5 m inside a road and move at most ~0.4 m/s sideways.
 LANE_POSITION = 0.5                      # 0 = inner limit (centre line side), 1 = outer edge, 0.5 = centred
@@ -186,7 +196,7 @@ LANE_MAX_SPEED_MPS = 0.35                # sideways speed
 # Turn signals: bits 4-7 of PlayerState.aux3 make the game flash the arrows of the direction the pacer takes at an
 # intersection, and a rider who follows the pacer takes the same turn. The route XML lists the choice for each
 # intersection marker (<decision>: markerId, turn) and the marker's zone on its road is in the world's road.xml
-# (ENTITY_TYPE_INTERSECTIONMARKER: m_roadId, m_roadTime1..2). Measured on 50 retail recordings: while a pacer is
+# (ENTITY_TYPE_INTERSECTIONMARKER: m_roadId, m_roadTime1..2). Measured on 50 recorded pacers: while a pacer is
 # inside the zone of a marker its nibble is: turn 0 -> 1, turn 1 -> 2, turn 3 -> 4 (99.1% of 131k states).
 # (some Makuri routes write the turn as text: Right = 1, Left = 2, Forward = 4, measured on their recordings)
 TURN_SIGNAL = {0: 1, 1: 2, 3: 4, 'right': 1, 'left': 2, 'forward': 4}
@@ -395,16 +405,23 @@ def asset_candidates(assets, worlds):
     return candidates
 
 
-def y_units_per_meter(route, world):
-    """Units of y_altitude per metre: from the per-world table, checked against the ascent written in the XML."""
+def world_settings(road_xml):
+    """(right_traffic, physics_slope_scale) from the world's road.xml; None for what it does not say."""
+    traffic = re.search(r'<rightTraffic>\s*(true|false)\s*</rightTraffic>', road_xml)
+    scale = re.search(r'<physicsSlopeScale>\s*([\d.]+)\s*</physicsSlopeScale>', road_xml)
+    return (traffic.group(1) == 'true' if traffic else None), (float(scale.group(1)) if scale else None)
+
+
+def y_units_per_meter(route, slope_scale):
+    """Units of y_altitude per metre: 100 / physicsSlopeScale of the world, checked against the ascent written in the XML."""
     raw_ascent = sum(max(0.0, b.y - a.y) for a, b in zip(route.points, route.points[1:]))
     measured = raw_ascent / route.ascent if route.ascent >= 40 else None
-    known = Y_UNITS_PER_METER_BY_WORLD.get(world)
+    known = 100.0 / slope_scale if slope_scale else None
     if known and (measured is None or abs(measured - known) / known < 0.10):
         return known
     if measured:
         print('  note: y_altitude scale measured from the route ascent (%.0f units/m)%s'
-              % (measured, '' if known is None else ', the table says %.0f' % known))
+              % (measured, '' if known is None else ', road.xml says %.0f' % known))
         return measured
     print('  warning: unknown y_altitude scale for this world, assuming %.0f units/m' % DEFAULT_Y_UNITS_PER_METER)
     return DEFAULT_Y_UNITS_PER_METER
@@ -463,17 +480,17 @@ def close_loop(route):
 
 
 def surface_of(style):
-    """Surface class of a road style name (roadstyle.xml): paved, rough or dirt."""
+    """Surface of a road style name (roadstyle.xml), as a key of CRR_BY_SURFACE. Packed sand rolls like asphalt."""
     name = style.upper()
-    if any(key in name for key in ('DIRT', 'GRAVEL', 'TRAIL')):
-        return 'dirt'
-    if any(key in name for key in ('COBBLE', 'BRICK', 'WOODEN')):
-        return 'rough'
-    return 'paved'
+    for key, surface in (('GRAVEL', 'gravel'), ('DIRT', 'dirt'), ('GRASS', 'grass'), ('SNOW', 'snow'), ('BRICK', 'brick'),
+                         ('COBBLE', 'cobbles'), ('WOOD', 'wood'), ('SAND', 'sand')):
+        if key in name:
+            return surface
+    return 'pavement'
 
 
 def road_surfaces(road_xml, roadstyle_xml):
-    """surface(road, roadTime) -> 'paved' | 'rough' | 'dirt'. The style of a road is its defaultStyle (an index in the
+    """surface(road, roadTime) -> key of CRR_BY_SURFACE. The style of a road is its defaultStyle (an index in the
     list of roadstyle.xml), unless a road marker with m_style covers that roadTime."""
     names = [(re.search(r'\bstyle="([^"]*)"', tag) or [None, 'NORMAL'])[1]
              for tag in re.findall(r'<segment\b([^>]*)/?>', roadstyle_xml)]
@@ -492,7 +509,7 @@ def road_surfaces(road_xml, roadstyle_xml):
         for start, end, style in marks.get(road, ()):
             if start <= t <= end:
                 index = style
-        return surface_of(names[index]) if index < len(names) else 'paved'
+        return surface_of(names[index]) if index < len(names) else 'pavement'
     return surface
 
 
@@ -535,13 +552,17 @@ class Polyline:
             self.ascent_cum.append(self.ascent_cum[-1] + max(0.0, (b.y - a.y) / self.y_units))
         self.ascent = self.ascent_cum[-1]
         self.surface = None                     # per vertex surface class, set by set_surfaces()
+        self.slope_raw = False                  # see slope()
+        self.crr_override = None                # one Crr for the whole route (--crr)
 
     def set_surfaces(self, surface):
         self.surface = [surface(p.road, p.time) for p in self.pts]
 
     def crr_at(self, s):
+        if self.crr_override is not None:
+            return self.crr_override
         if self.surface is None:
-            return CRR_BY_SURFACE['paved']
+            return CRR_BY_SURFACE['pavement']
         return CRR_BY_SURFACE[self.surface[self.locate(s)[0]]]
 
     def _seg_length(self, a, b):
@@ -572,9 +593,15 @@ class Polyline:
         return self.vertex_grade[i] + (self.vertex_grade[(i + 1) % self.n] - self.vertex_grade[i]) * t
 
     def slope(self, s):
-        """round(rise * 100 / run) on the raw coordinates (x/z in cm, y_altitude in its own units), as computed by
-        standalone_power.py. It is the true grade times y_units / 100 (x 2 in Watopia, x 1 in Makuri)."""
-        return round(self.grade(s) * self.y_units)
+        """Slope in percent that decides the power: the real grade truncated toward zero, so the power changes when it
+        reaches 3.0 % (the HUD shows it rounded). Measured on powersim recordings in Watopia and Makuri: 97.8 % of the states
+        in both worlds, against 92 % with rounding. With slope_raw it is round(rise * 100 / run) on the raw coordinates
+        (x/z in cm, y_altitude in its own units), the rule of the pacers recorded with standalone_power.py: it is the real
+        grade times y_units / 100 (x 2 in Watopia, x 1 in Makuri)."""
+        grade = self.grade(s)
+        if self.slope_raw:
+            return round(grade * self.y_units)
+        return math.trunc(grade * 100)
 
     def ascent_at(self, s):
         i, t = self.locate(s)
@@ -620,10 +647,10 @@ class Polyline:
 
 # ---------------------------------------------------------------- pacer simulation
 
-def power_levels(flat_watts):
-    """(descent, flat, climb) in watts. Retail values are hand-set; these are calculated."""
+def power_levels(flat_watts, climb_ratio=POWER_CLIMB_RATIO, descent_ratio=POWER_DESCENT_RATIO):
+    """(descent, flat, climb) in watts. The table of standalone_power.py is hand-set; these are calculated."""
     flat = int(flat_watts + 0.5)
-    return int(flat * POWER_DESCENT_RATIO + 0.5), flat, int(flat * POWER_CLIMB_RATIO + 0.5)
+    return int(flat * descent_ratio + 0.5), flat, int(flat * climb_ratio + 0.5)
 
 
 def power_at(poly, s, levels, threshold):
@@ -799,9 +826,10 @@ def build_ghost(route, poly, args, pacer_id, course, road_data=None, zones=None)
     """Returns (Ghost, lap duration in s, share of the route whose road limits are known). One PlayerState per second."""
     weight = args.weight
     flat = args.watts if args.watts else args.wkg * weight
-    levels = power_levels(flat)
-    cda = CDA * (CDA_TT_FACTOR if args.bike == 'tt' else 1.0) if not args.cda else args.cda
-    duration, samples = simulate_speed(poly, levels, weight + EXTRA_MASS_KG, args.slope_threshold, cda)
+    levels = power_levels(flat, args.climb_ratio, args.descent_ratio)
+    tt = args.bike == 'tt'
+    cda = args.cda or CDA * (CDA_TT_FACTOR if tt else 1.0)
+    duration, samples = simulate_speed(poly, levels, weight + (EXTRA_MASS_TT_KG if tt else EXTRA_MASS_KG), args.slope_threshold, cda)
     count = len(samples)
     average_speed = poly.length / duration
     start_distance = args.start_distance if args.start_distance is not None else route.leadin_distance
@@ -818,7 +846,7 @@ def build_ghost(route, poly, args, pacer_id, course, road_data=None, zones=None)
 
     headings = [poly.tangent_heading(s) for s, _ in samples]
     points = [poly.at(s) for s, _ in samples]
-    left_traffic = course in LEFT_TRAFFIC_COURSES
+    left_traffic = args.left_traffic
     lanes, known = lane_offsets(points, count, args, course, left_traffic, road_data, wander, poly.closed)
     f36, f37 = progress_pointers(points, samples, route, zones, checkpoint_arcs(poly, route.checkpoints) if route.checkpoints else [])
     calories = t0 * (CALORIES_PER_WATT_PER_S * levels[1] + CALORIES_BASE_PER_S)
@@ -1055,7 +1083,8 @@ def compare_with_recording(poly, ghost, duration, recorded_path):
     pos_err.sort()
     print('--- comparison with %s' % recorded_path)
     print('states              synthetic %d | recorded %d' % (len(states), len(rec)))
-    print('lap time            synthetic %.0f s | recorded %d s' % (duration, len(rec)))
+    recorded_s = (rec[-1].worldTime - rec[0].worldTime) / 1000 * len(rec) / max(len(rec) - 1, 1)
+    print('lap time            synthetic %.0f s | recorded %.0f s (from worldTime)' % (duration, recorded_s))
     print('speed RMSE          %.2f m/s (same point of the route)' % rmse)
     print('power level match   %.1f %% (descent/flat/climb, flat = %d W synthetic | %d W recorded)'
           % (100 * same_power, synth_flat, rec_flat))
@@ -1088,14 +1117,24 @@ def main():
     ap.add_argument('--wkg', type=float, nargs='+', default=[2.5], help='pacer power(s) in W/kg; one RoboPacer per value')
     ap.add_argument('--weight', type=float, default=None, help="pacer weight in kg (default: the profile's, else 65)")
     ap.add_argument('--watts', type=float, default=None, help='flat-road power in W (default: wkg * weight)')
+    ap.add_argument('--climb-ratio', type=float, default=POWER_CLIMB_RATIO,
+                    help='power on climbs (slope >= threshold) as a multiple of the flat power (default %(default)s)')
+    ap.add_argument('--descent-ratio', type=float, default=POWER_DESCENT_RATIO,
+                    help='power on descents (slope <= -threshold) as a multiple of the flat power (default %(default)s)')
     ap.add_argument('--slope-threshold', type=int, default=SLOPE_THRESHOLD,
-                    help='round(rise*100/run) from which the pacer pushes +10%% / eases -20%% (default 3, as in standalone_power.py)')
-    ap.add_argument('--bike', choices=('road', 'tt'), default='road', help='bike of the pacer for the aerodynamics: road (default) or tt (time trial, CdA 11%% lower)')
+                    help='real grade in percent (the HUD shows it rounded) from which the pacer climbs / descends harder (default 3)')
+    ap.add_argument('--slope-raw', action='store_true',
+                    help='apply --slope-threshold to round(rise*100/run) on the raw coordinates, as pacers recorded with standalone_power.py do; '
+                         'the real grade of the switch then depends on the physicsSlopeScale of the world')
+    ap.add_argument('--bike', choices=('road', 'tt'), default='road', help='bike of the pacer: road (default) or tt (time trial bike and aero position: CdA 17%% lower and 4 kg heavier)')
+    ap.add_argument('--crr', type=float, default=None, help='rolling resistance coefficient for the whole route, ignoring the road surfaces '
+                    '(Zwift Insider: 0.004 pavement or hard packed sand, 0.0055 brick, 0.0065 cobbles or wood, 0.012 gravel, 0.016 dirt, 0.025 grass)')
     ap.add_argument('--cda', type=float, default=None, help='CdA in m2 (overrides --bike)')
     ap.add_argument('--height', type=float, default=None, help='pacer height in cm (default: keep the profile)')
     ap.add_argument('--first-name', default=None, help="default: keep the profile's")
     ap.add_argument('--last-name', default=None, help="default: keep the profile's")
     ap.add_argument('--letter', choices='ABCD', help='category letter (default from W/kg: A>4, B 3.3-4, C 2.5-3.2, D<2.5)')
+    ap.add_argument('--traffic', choices=('left', 'right'), default=None, help="side of the road traffic keeps to (default: rightTraffic of the world's road.xml)")
     ap.add_argument('--course', type=int, default=None, help='course id (default: from the world of the route)')
     ap.add_argument('--template', help='use your own profile.bin (or a directory with one per category A-D) instead of the built-in profiles')
     ap.add_argument('--out', default=os.path.join(STORAGE_DIR, 'robopacers'), help='robopacers directory (default ../storage/robopacers)')
@@ -1111,6 +1150,10 @@ def main():
     ap.add_argument('--compare', help='route.bin recorded by Zwift to compare the synthetic pacer against')
     ap.add_argument('--dry-run', action='store_true', help='do not write any file')
     args = ap.parse_args()
+    if args.crr is not None and args.crr <= 0:
+        ap.error('--crr must be positive')
+    if args.climb_ratio <= 0 or args.descent_ratio <= 0:
+        ap.error('--climb-ratio and --descent-ratio must be positive')
     if (args.folder or args.id) and len(args.wkg) > 1:
         ap.error('--folder/--id need a single --wkg')
 
@@ -1158,13 +1201,25 @@ def main():
             zones = turn_zones(route, intersection_markers(road_xml))
             print('  turn signals: %d of %d decisions placed on the road' % (sum(len(v) for v in zones.values()), len(route.decisions)))
     road_data = load_road_data() if args.lane is None else None
-    poly = Polyline(route.points, y_units_per_meter(route, world))
-    if road_xml_text and style_xml_text:
+    right_traffic, slope_scale = world_settings(road_xml_text) if road_xml_text else (None, None)
+    if args.traffic:
+        right_traffic = args.traffic == 'right'
+    if right_traffic is None:
+        sys.exit('cannot tell which side of the road traffic keeps to: no <rightTraffic> in the road.xml of the world (it is looked '
+                 'for next to the routes folder and in the game assets: --assets DIR). Give --traffic left|right to set it by hand.')
+    args.left_traffic = not right_traffic
+    poly = Polyline(route.points, y_units_per_meter(route, slope_scale))
+    poly.slope_raw = args.slope_raw
+    print('  world: %s-hand traffic, y_altitude %.0f units/m' % ('left' if args.left_traffic else 'right', poly.y_units))
+    if args.crr is not None:
+        poly.crr_override = args.crr
+        print('  rolling resistance: %.4f for the whole route (--crr)' % args.crr)
+    elif road_xml_text and style_xml_text:
         poly.set_surfaces(road_surfaces(road_xml_text, style_xml_text))
-        share = {k: sum(1 for x in poly.surface if x == k) / len(poly.surface) for k in CRR_BY_SURFACE}
-        print('  surfaces: %s' % ', '.join('%.0f%% %s' % (100 * v, k) for k, v in share.items() if v))
+        share = collections.Counter(poly.surface)
+        print('  surfaces: %s' % ', '.join('%.0f%% %s' % (100 * n / len(poly.surface), k) for k, n in share.most_common()))
     else:
-        print('  note: road.xml/roadstyle.xml of the world not found: assuming asphalt everywhere (too fast on dirt and gravel)')
+        print('  note: road.xml/roadstyle.xml of the world not found: assuming pavement everywhere (too fast on dirt and gravel; --crr sets the rolling resistance)')
     if closed_with:
         print('  the highrescheckpoint list stops short of the first checkpoint: loop closed with %d lead-in checkpoints' % closed_with)
     print('Route "%s" (nameHash %d, %s): %d checkpoints, %.1f m (XML says %.1f m), ascent %.1f m (XML %.1f m), %s'
@@ -1183,7 +1238,7 @@ def main():
         ghost, duration, known = build_ghost(route, poly, run, pacer_id, course, road_data, zones)
         profile = build_profile(run, pacer_id, route, base, letter)
         route_bin, profile_bin = ghost.SerializeToString(), profile.SerializeToString()
-        levels = power_levels(run.watts or wkg * run.weight)
+        levels = power_levels(run.watts or wkg * run.weight, args.climb_ratio, args.descent_ratio)
         speeds = [st.speed / MM_PER_HOUR_PER_M_PER_S for st in ghost.states]
         print('category %s, %.1f kg, %d/%d/%d W (descent/flat/climb), template: %s'
               % (letter, run.weight, levels[0], levels[1], levels[2], template_path or 'built-in profile'))
