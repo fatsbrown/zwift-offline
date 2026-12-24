@@ -33,7 +33,8 @@ How the route.bin is synthesized (fitted on 45 recorded pacers):
   * roadTime = round(time * 1e6) + 5000, roadPosition = 1e7 +- lane (1 unit =
     0.01 mm), heading = pi/2 + atan2(tx, tz) in microradians, etc.
 
-Examples (the Zwift assets are found in the usual install locations, or give --assets DIR):
+Examples (the Zwift assets are found in the usual install locations, or give --assets DIR; without both they are
+downloaded from the Zwift CDN into ../cdn/gameassets/Zwift_Updates_Root/<game folder>/assets, as needed):
   python routepacer.py --world "makuri islands" --route "wandering flats" --wkg 2.5 --peloton 20
   python routepacer.py --world watopia --route "sugar cookie" --wkg 2.0 2.5 3.5 4.5
   python routepacer.py --world watopia --list
@@ -51,6 +52,9 @@ import os
 import random
 import re
 import sys
+import urllib.error
+import urllib.parse
+import urllib.request
 import xml.etree.ElementTree as ET
 import zlib
 from collections import namedtuple
@@ -93,6 +97,9 @@ ASSET_DIRS = (
     os.path.expanduser('~/Library/Application Support/Zwift/assets'),
     os.path.expanduser('~/Documents/Zwift/assets'),
 )
+# when none of them exists the wad files are downloaded from the Zwift CDN, into the cdn folder of zoffline
+CDN_URL = 'https://cdn.zwift.com/gameassets/Zwift_Updates_Root/'
+CDN_DIR = os.path.normpath(os.path.join(SCRIPT_DIR, '..', 'cdn', 'gameassets', 'Zwift_Updates_Root'))
 
 # RoboPacer profiles from the retail server, one per category. id, weight, route and category letter are
 # overwritten for each generated pacer; the look and the name are kept. --template replaces them.
@@ -305,6 +312,102 @@ def world_number(spec):
     raise SystemExit('unknown world "%s" (known: %s)' % (spec, ', '.join(n for _, n in WORLD_TO_COURSE.values())))
 
 
+CDN = {}                                 # filled by cdn_assets(): assets folder, game folder, wad entries of the manifest
+
+
+def file_crc32(path):
+    crc = 0
+    with open(path, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 20), b''):
+            crc = zlib.crc32(chunk, crc)
+    return to_int32(crc)
+
+
+def download(url, target, length=None, checksum=None, attempts=3):
+    """Downloads url to target, checking the length and the CRC-32 (signed, as in the manifest) when they are given."""
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    part = target + '.part'
+    problem = None
+    for attempt in range(attempts):
+        crc = size = 0
+        try:
+            request = urllib.request.Request(url, headers={'User-Agent': 'routepacer'})
+            with urllib.request.urlopen(request, timeout=60) as response, open(part, 'wb') as f:
+                for chunk in iter(lambda: response.read(1 << 20), b''):
+                    f.write(chunk)
+                    crc = zlib.crc32(chunk, crc)
+                    size += len(chunk)
+        except (urllib.error.URLError, OSError) as exc:
+            problem = 'cannot download %s: %s' % (url, exc)
+        else:
+            if length is not None and size != length:
+                problem = 'wrong length of %s: %d bytes, the manifest says %d' % (url, size, length)
+            elif checksum is not None and to_int32(crc) != checksum:
+                problem = 'wrong checksum of %s: %d, expected %d' % (url, to_int32(crc), checksum)
+            else:
+                os.replace(part, target)
+                return
+        if os.path.exists(part):
+            os.remove(part)
+        if attempt + 1 < attempts:
+            print('  %s, trying again' % problem)
+    raise SystemExit(problem)
+
+
+def read_manifest(path):
+    """(folder, {world: (length, checksum)} of assets/Worlds/worldN/data_1.wad) from a game manifest."""
+    folder, wads = None, {}
+    for event, element in ET.iterparse(path, events=('start', 'end')):
+        if event == 'start' and element.tag == 'Zwift':
+            folder = element.get('folder')
+        elif event == 'end' and element.tag == 'file':
+            found = re.fullmatch(r'assets/Worlds/world(\d+)/data_1\.wad', element.findtext('path', '').replace('\\', '/'))
+            if found:
+                wads[found.group(1)] = (int(element.findtext('length')), int(element.findtext('checksum')))
+            element.clear()
+    if not folder:
+        raise SystemExit('no folder in the manifest %s' % path)
+    return folder, wads
+
+
+def cdn_assets():
+    """Assets folder of the game version of Zwift_ver_cur.xml in the cdn folder of zoffline. The manifest is downloaded if
+    it is missing or damaged; the wad files of the worlds are downloaded when they are needed (ensure_cdn_wad)."""
+    if 'assets' in CDN:
+        return CDN['assets']
+    ver_cur = os.path.join(CDN_DIR, 'Zwift_ver_cur.xml')
+    if not os.path.isfile(ver_cur):
+        raise SystemExit('Zwift assets not found, give the directory: --assets DIR (or put the Zwift_ver_cur.xml of the game version in '
+                         '%s: the assets are then downloaded from the Zwift CDN)' % CDN_DIR)
+    try:
+        root = ET.parse(ver_cur).getroot()
+        manifest_name, manifest_checksum = root.get('manifest'), int(root.get('manifest_checksum'))
+    except (ET.ParseError, TypeError, ValueError):
+        raise SystemExit('%s has no valid manifest and manifest_checksum' % ver_cur)
+    manifest = os.path.join(CDN_DIR, os.path.basename(manifest_name))
+    if not (os.path.isfile(manifest) and file_crc32(manifest) == manifest_checksum):
+        print('downloading the manifest %s ...' % manifest_name)
+        download(CDN_URL + urllib.parse.quote(manifest_name), manifest, checksum=manifest_checksum)
+    folder, wads = read_manifest(manifest)
+    CDN.update(folder=folder, wads=wads, assets=os.path.join(CDN_DIR, folder, 'assets'))
+    return CDN['assets']
+
+
+def ensure_cdn_wad(world):
+    """Makes sure Worlds/worldN/data_1.wad of the CDN assets is there (downloads it, checking length and checksum)."""
+    entry = CDN['wads'].get(str(world))
+    if entry is None:
+        print('  warning: world%s/data_1.wad is not in the manifest of %s' % (world, CDN['folder']))
+        return
+    length, checksum = entry
+    target = os.path.join(CDN['assets'], 'Worlds', 'world%s' % world, 'data_1.wad')
+    if os.path.isfile(target) and os.path.getsize(target) == length:
+        return
+    url = '%s%s/assets/Worlds/world%s/data_1.wad' % (CDN_URL, urllib.parse.quote(CDN['folder']), world)
+    print('downloading world%s/data_1.wad (%.1f MB) ...' % (world, length / 1e6))
+    download(url, target, length, checksum)
+
+
 def find_assets(given):
     if given:
         folder = os.path.normpath(given)
@@ -314,9 +417,7 @@ def find_assets(given):
             raise SystemExit('no Worlds directory in %s' % given)
         return folder
     source = next((d for d in ASSET_DIRS if os.path.isdir(os.path.join(d, 'Worlds'))), None)
-    if source is None:
-        raise SystemExit('Zwift assets not found, give the directory: --assets DIR')
-    return source
+    return source if source is not None else cdn_assets()
 
 
 WAD_CACHE = {}
@@ -326,6 +427,8 @@ def world_files(assets, world):
     """{file name: bytes} of the route XMLs and road.xml inside Worlds/worldN/data_1.wad (read once)."""
     if world in WAD_CACHE:
         return WAD_CACHE[world]
+    if CDN.get('assets') and os.path.normpath(assets) == os.path.normpath(CDN['assets']):
+        ensure_cdn_wad(world)
     wad = os.path.join(assets, 'Worlds', 'world%s' % world, 'data_1.wad')
     files = {}
     if not os.path.isfile(wad):
@@ -1111,7 +1214,7 @@ def main():
     ap = argparse.ArgumentParser(description='Create a RoboPacer (and optionally a peloton) from a Zwift route')
     ap.add_argument('--route', help='route name (e.g. "wandering flats"), nameHash, or the path of a route XML')
     ap.add_argument('--world', help='world of the route (name or number, e.g. "makuri islands"); much faster than searching them all')
-    ap.add_argument('--assets', help='Zwift assets directory (the one that holds Worlds/); default: the usual install locations')
+    ap.add_argument('--assets', help='Zwift assets directory (the one that holds Worlds/); default: the usual install locations, else the assets of the version of ../cdn/gameassets/Zwift_Updates_Root/Zwift_ver_cur.xml, downloaded from the Zwift CDN')
     ap.add_argument('--routes-dir', help='alternatively: folder with already extracted worldN/routes/routes*.xml')
     ap.add_argument('--list', action='store_true', help='list the routes of --world (or of all worlds) and exit')
     ap.add_argument('--wkg', type=float, nargs='+', default=[2.5], help='pacer power(s) in W/kg; one RoboPacer per value')
