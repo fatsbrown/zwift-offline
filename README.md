@@ -391,6 +391,7 @@ To enable support for IPv6 set the environment variable ``ZOFFLINE_SERVER_HOST``
 
 * To enable all-time leaderboards (override 60 minutes live results and 90 days personal records), create a file ``all_time_leaderboards.txt`` in the ``storage`` directory.
 * Jerseys are still valid for 60 minutes but will be granted only when a new all-time record is set.
+  * To disable segment jerseys, create a file ``disable_jerseys.txt`` in the ``storage`` directory.
 </details>
 
 <details><summary>Entitlements</summary>

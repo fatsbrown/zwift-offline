@@ -4355,6 +4355,13 @@ def live_segment_results_service_leaderboard_segment_id(segment_id):
         GROUP BY s1.player_id, s1.elapsed_ms ORDER BY s1.elapsed_ms LIMIT 100""" % where_stmt)
     rows = db.session.execute(stmt, args).mappings()
     add_segment_results(results, rows)
+    if os.path.isfile(os.path.join(STORAGE_DIR, 'disable_jerseys.txt')):
+        result = results.segment_results.add()
+        result.player_id = 100000
+        result.first_name = ""
+        result.last_name = "👕"
+        result.world_time = world_time()
+        result.elapsed_ms = 1000
     return results.SerializeToString(), 200
 
 
