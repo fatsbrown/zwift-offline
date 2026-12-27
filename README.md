@@ -317,6 +317,7 @@ To enable support for IPv6 set the environment variable ``ZOFFLINE_SERVER_HOST``
 * RoboPacers are ghosts saved using a power simulator, you can find some in [this repository](https://github.com/oldnapalm/zoffline-bots).
   * Alternatively, the script [routepacer.py](/scripts/routepacer.py) (or [routepacer_gui.py](/scripts/routepacer_gui.py)) can be used to generate RoboPacers from route XML files.
     * If not running zoffline from source, install protobuf: ``pip3 install protobuf``
+      * Or, if using the Windows zoffline.exe version without Python installed, you can download ``routepacer.exe`` and ``routepacer_gui.exe`` from https://github.com/fatsbrown/zoffline-helper/releases/latest (both must be placed in the same directory).
     * __NOTE:__ the generated pacer speed may not perfectly match the Zwift model.
 * The ghost must be recorded using update frequency of 1 second (default is 3 seconds).
 * The activity must start and finish at the same position and speed, otherwise the bot won't loop smoothly.
