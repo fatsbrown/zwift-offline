@@ -1730,7 +1730,7 @@
             "stringValue": "lochlong_1440"
           },
           "server_address": {
-            "stringValue": "https://loveturtle.zwift.com/1.0.6"
+            "stringValue": "https://loveturtle.zwift.com/1.0.8"
           },
           "showDLCTab": {
             "boolValue": false
