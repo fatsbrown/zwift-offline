@@ -1260,6 +1260,8 @@ def main():
     if (args.folder or args.id) and len(args.wkg) > 1:
         ap.error('--folder/--id need a single --wkg')
 
+    if not args.route and not args.list:
+        ap.error('--route is required (or --list)')
     world = world_number(args.world) if args.world else None
     from_assets = not args.routes_dir and not (args.route and os.path.isfile(args.route))
     assets = find_assets(args.assets) if (from_assets or args.list) else None
@@ -1268,8 +1270,6 @@ def main():
             for label, name, name_hash, (_, _, distance) in asset_candidates(assets, [number]):
                 print('%-26s %-12s %8.0f m  %s' % (label, name_hash, float(distance or 0), name))
         return 0
-    if not args.route:
-        ap.error('--route is required (or --list)')
     xml_path = None
     if os.path.isfile(args.route):
         xml_path = args.route
