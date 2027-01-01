@@ -33,8 +33,7 @@ exe = EXE(pyz,
           debug=False,
           bootloader_ignore_signals=False,
           strip=False,
-          upx=True,
-          upx_exclude=['greenlet\\*.pyd', '_uuid.pyd', 'python3.dll'],
+          upx=False,
           runtime_tmpdir=None,
           console=True )
 

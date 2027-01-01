@@ -23,22 +23,15 @@ jobs:
       uses: actions/setup-python@v7
       with:
         python-version: '3.12'
-        cache: 'pip'
 
     - name: Install dependencies
+      env:
+        PYINSTALLER_COMPILE_BOOTLOADER: "1"
       run: |
         python -m pip install --upgrade pip
         pip install -r requirements.txt
-        pip install pyinstaller garth==0.6.3
-
-    - name: Download and extract UPX
-      run: |
-        $url = "https://github.com/upx/upx/releases/download/v5.2.1/upx-5.2.1-win64.zip"
-        $output = "$env:TEMP\upx.zip"
-        $extractPath = "$env:TEMP\upx"
-        Invoke-WebRequest -Uri $url -OutFile $output
-        Expand-Archive -Path $output -DestinationPath $extractPath -Force
-        Add-Content -Path $env:GITHUB_PATH -Value "$extractPath\upx-5.2.1-win64"
+        pip install garth==0.6.3
+        pip install --no-cache-dir --no-binary=pyinstaller pyinstaller
 
     - name: Build executable
       run: |
